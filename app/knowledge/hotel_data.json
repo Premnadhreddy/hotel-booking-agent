@@ -1,0 +1,80 @@
+{
+  "hotel": {
+    "name": "The Grand Horizon Resort & Spa",
+    "location": "Udaipur, Rajasthan, India",
+    "stars": 5,
+    "check_in": "14:00",
+    "check_out": "11:00",
+    "contact": "+91 294 XXX XXXX",
+    "email": "reservations@grandhorizon.example.com"
+  },
+  "rooms": [
+    {
+      "id": "DLX-101",
+      "type": "Deluxe Room",
+      "description": "Spacious 35 sqm room with city view, king bed, marble bathroom, minibar, and complimentary Wi-Fi.",
+      "price_per_night": 8500,
+      "currency": "INR",
+      "max_guests": 2,
+      "amenities": ["King bed", "City view", "Minibar", "Rain shower", "55-inch TV", "Complimentary Wi-Fi", "Tea/coffee maker"],
+      "available": true
+    },
+    {
+      "id": "SUP-201",
+      "type": "Superior Suite",
+      "description": "Elegant 55 sqm suite with separate living area, lake view balcony, premium minibar, and butler service.",
+      "price_per_night": 14000,
+      "currency": "INR",
+      "max_guests": 3,
+      "amenities": ["King bed", "Lake view balcony", "Separate living area", "Butler service", "Premium minibar", "Jacuzzi bathtub", "Bose sound system"],
+      "available": true
+    },
+    {
+      "id": "PRS-301",
+      "type": "Presidential Suite",
+      "description": "Luxurious 95 sqm suite with panoramic lake view, private terrace, dining room, and 24/7 personal concierge.",
+      "price_per_night": 32000,
+      "currency": "INR",
+      "max_guests": 4,
+      "amenities": ["Master bedroom with king bed", "Panoramic lake view", "Private terrace", "Dining room", "Personal concierge", "Private bar", "Steam room"],
+      "available": true
+    },
+    {
+      "id": "FAM-401",
+      "type": "Family Room",
+      "description": "Comfortable 50 sqm room with two queen beds, kids' welcome kit, and connecting room option.",
+      "price_per_night": 11000,
+      "currency": "INR",
+      "max_guests": 4,
+      "amenities": ["Two queen beds", "Garden view", "Kids welcome kit", "Connecting room option", "Extra child bed available", "Board games", "Complimentary Wi-Fi"],
+      "available": true
+    }
+  ],
+  "policies": [
+    {"topic": "cancellation", "content": "Free cancellation up to 48 hours before check-in. Cancellations within 48 hours are charged one night's stay. No-shows are charged the full booking amount."},
+    {"topic": "pets", "content": "We welcome pets in designated pet-friendly rooms (Deluxe category). A pet fee of INR 1500 per night applies. Maximum 2 pets per room, under 15 kg each."},
+    {"topic": "children", "content": "Children under 5 stay free when using existing bedding. Extra child beds are available at INR 1500 per night. Babysitting services can be arranged with 24-hour notice."},
+    {"topic": "parking", "content": "Complimentary valet parking for all guests. Self-parking is also available. EV charging stations are available in the parking area."},
+    {"topic": "early_checkin", "content": "Early check-in is subject to availability and can be requested at the front desk. Guaranteed early check-in (10:00 AM) is available for INR 2000."},
+    {"topic": "late_checkout", "content": "Late check-out until 14:00 is complimentary for loyalty members. For other guests, late check-out until 14:00 is INR 1500, until 18:00 is charged at 50% of the room rate."},
+    {"topic": "smoking", "content": "The hotel is 100% smoke-free indoors. Designated smoking areas are available in the garden area."},
+    {"topic": "payment", "content": "We accept all major credit/debit cards, UPI, and bank transfers. A valid credit card is required at check-in for incidentals. Cash payments are accepted for the room balance."}
+  ],
+  "amenities": [
+    {"name": "Lakeside Spa", "description": "Full-service spa with Ayurvedic treatments, Swedish massage, and couples' packages. Open 9 AM to 9 PM. Advance booking recommended."},
+    {"name": "Infinity Pool", "description": "Heated infinity pool overlooking the lake. Open 7 AM to 9 PM. Pool towels provided. Children must be accompanied by adults."},
+    {"name": "Fitness Centre", "description": "24/7 state-of-the-art gym with personal trainer available on request. Yoga sessions every morning at 6:30 AM on the terrace."},
+    {"name": "Restaurant - Saffron", "description": "Fine dining restaurant serving Indian and Continental cuisine. Breakfast buffet 7-10:30 AM, Lunch 12:30-3 PM, Dinner 7-11 PM."},
+    {"name": "Bar - The Sunset Lounge", "description": "Rooftop bar with panoramic views. Craft cocktails and live music on weekends. Open 5 PM to midnight."},
+    {"name": "Business Centre", "description": "Fully equipped business centre with meeting rooms, video conferencing, and printing services. Available 24/7."},
+    {"name": "Airport Transfer", "description": "Complimentary airport pickup for suite bookings. Standard transfer available at INR 1500 one way. Travel desk assists with local sightseeing."}
+  ],
+  "faqs": [
+    {"question": "Is breakfast included?", "answer": "Breakfast buffet at Saffron restaurant is included with all suite bookings. For Deluxe and Family rooms, breakfast can be added at INR 800 per person per day."},
+    {"question": "Do you have a loyalty program?", "answer": "Yes! Our Horizon Rewards program offers points on every stay, room upgrades, late check-out, and exclusive member rates. Sign up at the front desk or on our website."},
+    {"question": "Is the hotel wheelchair accessible?", "answer": "Yes, the hotel is fully wheelchair accessible with ramps, elevators, and accessible rooms available on request. Please mention any accessibility needs when booking."},
+    {"question": "Can you arrange local sightseeing?", "answer": "Our travel desk can arrange guided tours to City Palace, Lake Pichola boat rides, Jagdish Temple, and other Udaipur attractions. Half-day tours start at INR 2500."},
+    {"question": "Is there a dress code?", "answer": "Smart casual attire is recommended at Saffron restaurant for dinner. The Sunset Lounge has a smart casual dress code after 7 PM. Other areas are casual."},
+    {"question": "Do you host weddings and events?", "answer": "Yes, we have a grand ballroom (capacity 500) and lakeside lawn for weddings and events. Our events team handles everything from decor to catering. Contact events@grandhorizon.example.com."}
+  ]
+}
