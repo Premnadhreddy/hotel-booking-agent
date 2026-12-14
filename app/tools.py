@@ -1,4 +1,4 @@
-"""Hotel booking tools — callable functions the agent can invoke via OpenAI function calling."""
+"""Hotel booking tools — callable functions the agent can invoke via LLM function calling."""
 
 import json
 import uuid
@@ -18,6 +18,19 @@ _bookings: dict[str, dict] = {}
 # Tool implementations
 # ---------------------------------------------------------------------------
 
+def _has_date_conflict(room_id: str, check_in: date, check_out: date) -> bool:
+    """Check if a room has any overlapping confirmed bookings for the given dates."""
+    for booking in _bookings.values():
+        if (booking["room_id"] == room_id
+                and booking["status"] == "confirmed"):
+            existing_ci = datetime.strptime(booking["check_in"], "%Y-%m-%d").date()
+            existing_co = datetime.strptime(booking["check_out"], "%Y-%m-%d").date()
+            # Overlap: new check-in < existing check-out AND new check-out > existing check-in
+            if check_in < existing_co and check_out > existing_ci:
+                return True
+    return False
+
+
 def search_rooms(check_in: str, check_out: str, guests: int = 2) -> str:
     """Search available rooms for the given dates and guest count."""
     try:
@@ -34,7 +47,9 @@ def search_rooms(check_in: str, check_out: str, guests: int = 2) -> str:
     nights = (co - ci).days
     results = []
     for room in HOTEL_DATA["rooms"]:
-        if room["available"] and room["max_guests"] >= guests:
+        if (room["available"]
+                and room["max_guests"] >= guests
+                and not _has_date_conflict(room["id"], ci, co)):
             results.append({
                 "room_id": room["id"],
                 "type": room["type"],
@@ -65,6 +80,18 @@ def book_room(
     guests: int = 1,
 ) -> str:
     """Create a booking for the specified room type and dates."""
+    # Validate dates
+    try:
+        ci = datetime.strptime(check_in, "%Y-%m-%d").date()
+        co = datetime.strptime(check_out, "%Y-%m-%d").date()
+    except ValueError:
+        return json.dumps({"error": "Invalid date format. Use YYYY-MM-DD."})
+
+    if ci >= co:
+        return json.dumps({"error": "Check-out date must be after check-in date."})
+    if ci < date.today():
+        return json.dumps({"error": "Check-in date cannot be in the past."})
+
     # Find matching room
     room = next(
         (r for r in HOTEL_DATA["rooms"]
@@ -74,11 +101,17 @@ def book_room(
     if not room:
         return json.dumps({"error": f"Room type '{room_type}' is not available."})
 
-    try:
-        ci = datetime.strptime(check_in, "%Y-%m-%d").date()
-        co = datetime.strptime(check_out, "%Y-%m-%d").date()
-    except ValueError:
-        return json.dumps({"error": "Invalid date format. Use YYYY-MM-DD."})
+    # Validate guest capacity
+    if guests > room["max_guests"]:
+        return json.dumps({
+            "error": f"'{room['type']}' supports up to {room['max_guests']} guests, but {guests} requested."
+        })
+
+    # Check for date conflicts with existing bookings
+    if _has_date_conflict(room["id"], ci, co):
+        return json.dumps({
+            "error": f"'{room['type']}' is already booked for the requested dates. Please choose different dates or another room type."
+        })
 
     nights = (co - ci).days
     booking_id = f"BK-{uuid.uuid4().hex[:8].upper()}"
