@@ -1,53 +1,36 @@
-"""Lightweight RAG pipeline using NumPy cosine similarity.
+"""Lightweight RAG pipeline using TF-IDF keyword matching.
 
-Embeds hotel knowledge (FAQs, policies, amenities) at startup and retrieves
-the most relevant chunks for a guest query. Uses OpenAI's embedding model
-so the entire project stays on a single LLM provider.
+No external embedding API needed. Retrieves the most relevant
+hotel knowledge chunks for a guest query using simple text similarity.
 """
 
 import json
-import numpy as np
-from openai import OpenAI
+import math
+import re
 from pathlib import Path
-
-EMBED_MODEL = "text-embedding-3-small"
 
 
 class HotelKnowledgeBase:
-    """Vector store over hotel knowledge — FAQs, policies, and amenities."""
+    """Keyword-based retrieval over hotel knowledge."""
 
-    def __init__(self, client: OpenAI):
-        self.client = client
+    def __init__(self, client=None):
         self.documents: list[str] = []
-        self.embeddings: np.ndarray | None = None
         self._build_index()
 
-    # ------------------------------------------------------------------
-    # Index construction
-    # ------------------------------------------------------------------
+    def _tokenize(self, text: str) -> list[str]:
+        return re.findall(r'[a-z0-9]+', text.lower())
 
     def _build_index(self):
-        """Chunk hotel data into documents and embed them."""
         data_path = Path(__file__).parent / "knowledge" / "hotel_data.json"
         with open(data_path) as f:
             data = json.load(f)
 
-        # Build text chunks from each knowledge source
         for faq in data.get("faqs", []):
-            self.documents.append(
-                f"FAQ — Q: {faq['question']} A: {faq['answer']}"
-            )
-
+            self.documents.append(f"FAQ — Q: {faq['question']} A: {faq['answer']}")
         for policy in data.get("policies", []):
-            self.documents.append(
-                f"Policy ({policy['topic']}): {policy['content']}"
-            )
-
+            self.documents.append(f"Policy ({policy['topic']}): {policy['content']}")
         for amenity in data.get("amenities", []):
-            self.documents.append(
-                f"Amenity — {amenity['name']}: {amenity['description']}"
-            )
-
+            self.documents.append(f"Amenity — {amenity['name']}: {amenity['description']}")
         for room in data.get("rooms", []):
             self.documents.append(
                 f"Room — {room['type']}: {room['description']} "
@@ -55,36 +38,28 @@ class HotelKnowledgeBase:
                 f"Amenities: {', '.join(room['amenities'])}."
             )
 
-        # Embed all documents in one batch call
-        response = self.client.embeddings.create(
-            model=EMBED_MODEL,
-            input=self.documents,
-        )
-        self.embeddings = np.array([e.embedding for e in response.data])
+        # Build IDF scores
+        self._doc_tokens = [self._tokenize(d) for d in self.documents]
+        self._idf: dict[str, float] = {}
+        n = len(self.documents)
+        all_terms = set(t for tokens in self._doc_tokens for t in tokens)
+        for term in all_terms:
+            df = sum(1 for tokens in self._doc_tokens if term in tokens)
+            self._idf[term] = math.log(n / (1 + df))
 
-    # ------------------------------------------------------------------
-    # Retrieval
-    # ------------------------------------------------------------------
+    def _score(self, query_tokens: list[str], doc_tokens: list[str]) -> float:
+        doc_set = set(doc_tokens)
+        return sum(self._idf.get(t, 0) for t in query_tokens if t in doc_set)
 
     def search(self, query: str, top_k: int = 3) -> str:
-        """Return the top-k most relevant knowledge chunks for *query*."""
-        q_resp = self.client.embeddings.create(
-            model=EMBED_MODEL,
-            input=[query],
-        )
-        q_vec = np.array(q_resp.data[0].embedding)
-
-        # Cosine similarity
-        sims = self.embeddings @ q_vec / (
-            np.linalg.norm(self.embeddings, axis=1) * np.linalg.norm(q_vec)
-        )
-        top_indices = np.argsort(sims)[-top_k:][::-1]
+        q_tokens = self._tokenize(query)
+        scores = [(i, self._score(q_tokens, dt)) for i, dt in enumerate(self._doc_tokens)]
+        scores.sort(key=lambda x: x[1], reverse=True)
 
         results = []
-        for idx in top_indices:
+        for idx, score in scores[:top_k]:
             results.append({
                 "content": self.documents[idx],
-                "relevance_score": round(float(sims[idx]), 4),
+                "relevance_score": round(score, 4),
             })
-
         return json.dumps(results, indent=2)

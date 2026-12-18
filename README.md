@@ -1,6 +1,6 @@
 # 🏨 Hotel Booking AI Agent
 
-An AI-powered hotel concierge agent that handles guest conversations, room searches, and bookings through natural language. Built with **OpenAI function calling**, a **RAG knowledge base**, **conversation memory**, and a **FastAPI + chat UI** stack.
+An AI-powered hotel concierge agent that handles guest conversations, room searches, and bookings through natural language. Built with **Anthropic Claude function calling**, a **TF-IDF knowledge retrieval pipeline**, **conversation memory**, and a **FastAPI + chat UI** stack.
 
 > Inspired by real-world AI agent systems used in the hospitality industry.
 
@@ -35,8 +35,8 @@ An AI-powered hotel concierge agent that handles guest conversations, room searc
   │  Tools  │   │    RAG    │   │  Memory    │
   │         │   │ Pipeline  │   │  Store     │
   │ search  │   │           │   │            │
-  │ book    │   │ Embed →   │   │ Per-session│
-  │ cancel  │   │ Cosine →  │   │ sliding    │
+  │ book    │   │ TF-IDF →  │   │ Per-session│
+  │ cancel  │   │ Score  →  │   │ sliding    │
   │ policy  │   │ Top-K     │   │ window     │
   │ amenity │   │           │   │            │
   └─────────┘   └───────────┘   └────────────┘
@@ -45,8 +45,10 @@ An AI-powered hotel concierge agent that handles guest conversations, room searc
 ## Features
 
 - **Multi-step tool calling** — The agent autonomously chains multiple tools in a single conversation turn (e.g., search rooms → compare options → book).
-- **7 callable tools** — `search_rooms`, `book_room`, `get_booking`, `cancel_booking`, `get_hotel_info`, `get_amenities`, `get_policy`.
-- **RAG pipeline** — Embeds hotel knowledge (FAQs, policies, amenities, room details) using `text-embedding-3-small` and retrieves relevant context via cosine similarity. No external vector DB needed.
+- **8 callable tools** — `search_rooms`, `book_room`, `get_booking`, `cancel_booking`, `get_hotel_info`, `get_amenities`, `get_policy`, `search_knowledge_base`.
+- **Date-aware availability** — Booking system tracks reservations and prevents double-booking via date overlap detection.
+- **Input validation** — Date validation, guest capacity enforcement, and past-date rejection on both search and booking.
+- **RAG pipeline** — TF-IDF keyword retrieval over hotel knowledge (FAQs, policies, amenities, room details). No external API or vector DB needed — zero-dependency retrieval.
 - **Conversation memory** — Per-session chat history with a sliding window, so multi-turn booking flows work naturally.
 - **FastAPI backend** — Clean REST API with Pydantic validation.
 - **Chat UI** — Responsive dark-themed frontend with typing indicators, suggestion chips, and tool-call badges.
@@ -64,10 +66,10 @@ pip install -r requirements.txt
 
 # 3. Set your API key
 cp .env.example .env
-# Edit .env and add your OpenAI API key
+# Edit .env and add your Anthropic API key
 
 # 4a. Run the web app
-uvicorn app.main:app --reload
+python -m uvicorn app.main:app --reload
 # Open http://localhost:8000
 
 # 4b. Or run the CLI demo
@@ -94,14 +96,17 @@ You: What time does the spa close?
 Agent: [calls search_knowledge_base] The Lakeside Spa is open 9 AM to 9 PM...
 ```
 
+## Demo
+
+![Chat Demo](demo.png)
+
 ## Tech Stack
 
 | Component | Technology |
 |-----------|-----------|
-| LLM | OpenAI GPT-4o-mini (function calling) |
-| Embeddings | text-embedding-3-small |
+| LLM | Anthropic Claude (tool use / function calling) |
 | Backend | FastAPI + Pydantic |
-| RAG | NumPy cosine similarity (zero-dependency vector search) |
+| RAG | TF-IDF keyword retrieval (zero-dependency) |
 | Frontend | Vanilla HTML/CSS/JS |
 | Memory | In-memory sliding window (per session) |
 
@@ -111,8 +116,8 @@ Agent: [calls search_knowledge_base] The Lakeside Spa is open 9 AM to 9 PM...
 hotel-booking-agent/
 ├── app/
 │   ├── agent.py          # Core agentic loop with multi-step tool calling
-│   ├── tools.py          # Hotel tool implementations + OpenAI function schemas
-│   ├── rag.py            # RAG pipeline — embedding + cosine retrieval
+│   ├── tools.py          # Hotel tool implementations + function schemas
+│   ├── rag.py            # RAG pipeline — TF-IDF keyword retrieval
 │   ├── memory.py         # Conversation memory with sliding window
 │   ├── models.py         # Pydantic request/response models
 │   ├── main.py           # FastAPI application
@@ -128,14 +133,15 @@ hotel-booking-agent/
 ## What I Learned
 
 - Designing **agentic loops** where the LLM autonomously decides which tools to call and when to stop.
-- Implementing **OpenAI function calling** with structured JSON schemas and multi-turn tool result handling.
-- Building a **lightweight RAG pipeline** from scratch — chunking, embedding, and cosine similarity retrieval without heavy frameworks.
+- Implementing **Anthropic Claude tool use** with structured JSON schemas and multi-turn tool result handling.
+- Building a **lightweight RAG pipeline** from scratch — chunking, TF-IDF scoring, and ranked retrieval without heavy frameworks.
 - Managing **conversation memory** with a sliding window to stay within context limits while preserving multi-turn coherence.
+- Implementing **date-aware inventory management** with overlap detection to prevent double-bookings.
 
 ## Future Improvements
 
-- [ ] Swap in-memory store for PostgreSQL for persistent bookings
-- [ ] Add real-time availability calendar with date conflict detection
+- [ ] Swap in-memory store for PostgreSQL for persistent bookings and conversation logs
+- [ ] Add embedding-based semantic retrieval (e.g., Chroma + text-embedding-3-small) for larger knowledge bases
 - [ ] Implement streaming responses via Server-Sent Events
 - [ ] Add WhatsApp/Telegram integration for real guest channels
 - [ ] Deploy on Railway/Render with Docker
